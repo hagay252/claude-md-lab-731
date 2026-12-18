@@ -14,6 +14,13 @@ jupyter notebook notebooks/explore.ipynb
 
 To check the notebook end to end without opening Jupyter: `jupyter nbconvert --to notebook --execute notebooks/explore.ipynb --stdout > /dev/null`, run from `notebooks/`.
 
+## Domain
+- Warehouse / dialect: BigQuery Standard SQL.
+- Active customer = ordered in the last 90 days.
+- Revenue = price * quantity, net of refunds.
+- Join orders → customers on `customer_id`, never on email.
+- IMPORTANT: never query `prod.*` without a `LIMIT`; explore in `sandbox.*`.
+
 ## Architecture
 
 - `pipelines/load.py` is the single source of truth for loading data. `load_orders()` validates the expected columns, deduplicates on `order_id`, converts the categorical columns, and adds the derived columns `revenue` (quantity × unit_price) and `month` (a Period). `completed_orders()` filters to `status == "completed"`, the only orders that count toward revenue (cancelled and returned orders are excluded). Put new cleaning or derived columns here, not in notebooks.
